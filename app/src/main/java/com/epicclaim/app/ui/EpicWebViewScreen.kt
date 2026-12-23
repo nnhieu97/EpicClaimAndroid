@@ -176,7 +176,8 @@ fun EpicWebViewScreen(
                             webViewClient = object : WebViewClient() {
                                 override fun onPageFinished(view: WebView?, url: String?) {
                                     CookieSessionHelper.flushCookies()
-                                    if (url != null &&
+                                    if (isLoginMode &&
+                                        url != null &&
                                         url.startsWith(EpicConstants.STORE_HOMEPAGE) &&
                                         CookieSessionHelper.isEg1Valid(bufferMs = 0L)
                                     ) {

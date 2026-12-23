@@ -55,6 +55,7 @@ fun SettingsScreen(
     var countryCode by remember(settings) { mutableStateOf(settings.countryCode) }
     var blacklistedGames by remember(settings) { mutableStateOf(settings.blacklistedGames) }
     var autoAcceptEula by remember(settings) { mutableStateOf(settings.autoAcceptEula) }
+    var useHeadlessWebViewClaim by remember(settings) { mutableStateOf(settings.useHeadlessWebViewClaim) }
     var telegramToken by remember(settings) { mutableStateOf(settings.telegramToken) }
     var telegramChatId by remember(settings) { mutableStateOf(settings.telegramChatId) }
     var telegramTopicId by remember(settings) { mutableStateOf(settings.telegramTopicId) }
@@ -68,6 +69,7 @@ fun SettingsScreen(
         countryCode = countryCode,
         blacklistedGames = blacklistedGames,
         autoAcceptEula = autoAcceptEula,
+        useHeadlessWebViewClaim = useHeadlessWebViewClaim,
         telegramToken = telegramToken,
         telegramChatId = telegramChatId,
         telegramTopicId = telegramTopicId,
@@ -122,6 +124,14 @@ fun SettingsScreen(
                             )
                         }
                     }
+
+                    Spacer(Modifier.height(12.dp))
+                    SwitchRow(
+                        title = "Tự động nhận qua WebView ẩn",
+                        subtitle = "Bật: dùng HeadlessWebViewRunner tự đặt đơn $0.00 ngầm (lỗi/Captcha sẽ mở Chrome). Tắt: chỉ tìm game chưa nhận và mở trực tiếp bằng Chrome.",
+                        checked = useHeadlessWebViewClaim,
+                        onCheckedChange = { useHeadlessWebViewClaim = it }
+                    )
                 }
             }
         }

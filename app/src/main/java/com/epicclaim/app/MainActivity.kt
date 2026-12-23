@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.core.content.ContextCompat
 import com.epicclaim.app.epic.EpicConstants
+import com.epicclaim.app.ui.ChromeLauncher
 import com.epicclaim.app.ui.DashboardScreen
 import com.epicclaim.app.ui.EpicClaimTheme
 import com.epicclaim.app.ui.EpicWebViewScreen
@@ -55,6 +56,7 @@ class MainActivity : ComponentActivity() {
     ) { _ -> }
 
     private var pendingWebViewLaunch by mutableStateOf<Pair<String, Boolean>?>(null)
+    private var pendingChromeLaunch by mutableStateOf<String?>(null)
 
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,6 +85,13 @@ class MainActivity : ComponentActivity() {
                     pendingWebViewLaunch?.let { route ->
                         webViewRoute = route
                         pendingWebViewLaunch = null
+                    }
+                }
+
+                LaunchedEffect(pendingChromeLaunch) {
+                    pendingChromeLaunch?.let { url ->
+                        ChromeLauncher.openUrl(this@MainActivity, url)
+                        pendingChromeLaunch = null
                     }
                 }
 
@@ -151,7 +160,11 @@ class MainActivity : ComponentActivity() {
                                         webViewRoute = EpicConstants.buildLoginUrl() to true
                                     },
                                     onOpenCheckoutUrl = { url ->
-                                        webViewRoute = url to false
+                                        if (url.contains("/id/login")) {
+                                            webViewRoute = url to true
+                                        } else {
+                                            ChromeLauncher.openUrl(this@MainActivity, url)
+                                        }
                                     },
                                     onLogout = {
                                         viewModel.logoutEpic()
@@ -202,8 +215,11 @@ class MainActivity : ComponentActivity() {
         if (intent?.getBooleanExtra(NotificationHelper.EXTRA_OPEN_WEBVIEW, false) == true) {
             val targetUrl = intent.getStringExtra(NotificationHelper.EXTRA_WEBVIEW_URL)
                 ?: EpicConstants.buildLoginUrl()
-            val isLogin = targetUrl.contains("/id/login")
-            pendingWebViewLaunch = targetUrl to isLogin
+            if (targetUrl.contains("/id/login")) {
+                pendingWebViewLaunch = targetUrl to true
+            } else {
+                pendingChromeLaunch = targetUrl
+            }
         }
     }
 

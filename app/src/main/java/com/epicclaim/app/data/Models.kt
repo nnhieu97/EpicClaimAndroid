@@ -16,6 +16,7 @@ enum class ClaimStatus(val label: String) {
     CLAIMED("Đã nhận"),
     ALREADY_OWNED("Đã sở hữu"),
     NEEDS_CAPTCHA("Cần Captcha"),
+    MANUAL_PENDING("Chờ nhận Chrome"),
     NEEDS_LOGIN("Cần đăng nhập"),
     FAILED("Thất bại")
 }
@@ -42,6 +43,7 @@ data class AppSettings(
     val countryCode: String = "VN",
     val blacklistedGames: String = "",
     val autoAcceptEula: Boolean = true,
+    val useHeadlessWebViewClaim: Boolean = true,
     val telegramToken: String = "",
     val telegramChatId: String = "",
     val telegramTopicId: String = "",

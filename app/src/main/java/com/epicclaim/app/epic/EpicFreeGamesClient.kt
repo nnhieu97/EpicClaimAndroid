@@ -125,6 +125,60 @@ class EpicFreeGamesClient(
                 "Có ${purchasableGames.size} game chưa nhận: ${purchasableGames.joinToString { it.productName }}"
             )
 
+            if (!settings.useHeadlessWebViewClaim) {
+                log(
+                    LogLevel.INFO,
+                    "Đã tắt tự động nhận qua WebView ẩn — chuẩn bị link mở Chrome cho ${purchasableGames.size} game."
+                )
+                val manualPairs = purchasableGames.map { it to "Chờ mở Chrome để nhận" }
+                for (offer in purchasableGames) {
+                    prefs.recordGameResult(
+                        ClaimedGameRecord(
+                            offerId = offer.offerId,
+                            offerNamespace = offer.offerNamespace,
+                            title = offer.productName,
+                            productSlug = offer.productSlug,
+                            status = ClaimStatus.MANUAL_PENDING,
+                            message = "Chờ nhận thủ công trên Chrome",
+                            timestampMs = System.currentTimeMillis()
+                        )
+                    )
+                }
+                if (settings.hasTelegramConfigured()) {
+                    val tgRes = telegram.sendClaimedGamesNotification(
+                        settings = settings,
+                        accountLabel = accountLabel,
+                        claimedGames = emptyList(),
+                        failedGames = manualPairs,
+                        manualOnly = true
+                    )
+                    if (!tgRes.success) {
+                        log(LogLevel.WARN, "Gửi Telegram thất bại: ${tgRes.errorMessage}")
+                    } else {
+                        log(LogLevel.INFO, "Đã gửi thông báo Telegram")
+                    }
+                }
+                val manualCheckoutUrl = EpicConstants.buildBatchCheckoutUrl(purchasableGames)
+                val names = purchasableGames.joinToString { it.productName }
+                val detail = "Có ${purchasableGames.size} game chưa nhận (đã tắt WebView ẩn): $names"
+                NotificationHelper.showActionRequiredNotification(
+                    context = context,
+                    title = "EpicClaim có game miễn phí chưa nhận",
+                    message = "Chạm để mở Chrome nhận: $names",
+                    targetUrl = manualCheckoutUrl
+                )
+                val summary = RunSummary(
+                    lastRunMs = System.currentTimeMillis(),
+                    status = RunStatus.ACTION_REQUIRED,
+                    message = detail,
+                    foundCount = purchasableGames.size,
+                    claimedCount = 0,
+                    pendingCheckoutUrl = manualCheckoutUrl
+                )
+                prefs.updateRunSummary(summary)
+                return summary
+            }
+
             val claimed = mutableListOf<OfferInfo>()
             val failed = mutableListOf<Pair<OfferInfo, String>>()
             val needsCaptchaOffers = mutableListOf<OfferInfo>()
@@ -332,7 +386,7 @@ class EpicFreeGamesClient(
         settings: AppSettings,
         startedAt: Long,
         message: String,
-        checkoutUrl: String? = "https://store.epicgames.com/en-US/free-games",
+        checkoutUrl: String? = EpicConstants.buildLoginUrl(),
         sendTelegram: Boolean = true
     ): RunSummary {
         log(LogLevel.WARN, message)

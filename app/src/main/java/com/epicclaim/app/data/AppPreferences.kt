@@ -33,6 +33,7 @@ class AppPreferences private constructor(context: Context) {
             .putString(KEY_COUNTRY_CODE, newSettings.countryCode.trim().uppercase())
             .putString(KEY_BLACKLISTED_GAMES, newSettings.blacklistedGames)
             .putBoolean(KEY_AUTO_ACCEPT_EULA, newSettings.autoAcceptEula)
+            .putBoolean(KEY_USE_HEADLESS_WEBVIEW_CLAIM, newSettings.useHeadlessWebViewClaim)
             .putString(KEY_TELEGRAM_TOKEN, newSettings.telegramToken.trim())
             .putString(KEY_TELEGRAM_CHAT_ID, newSettings.telegramChatId.trim())
             .putString(KEY_TELEGRAM_TOPIC_ID, newSettings.telegramTopicId.trim())
@@ -113,6 +114,7 @@ class AppPreferences private constructor(context: Context) {
         countryCode = prefs.getString(KEY_COUNTRY_CODE, "VN") ?: "VN",
         blacklistedGames = prefs.getString(KEY_BLACKLISTED_GAMES, "") ?: "",
         autoAcceptEula = prefs.getBoolean(KEY_AUTO_ACCEPT_EULA, true),
+        useHeadlessWebViewClaim = prefs.getBoolean(KEY_USE_HEADLESS_WEBVIEW_CLAIM, true),
         telegramToken = prefs.getString(KEY_TELEGRAM_TOKEN, "") ?: "",
         telegramChatId = prefs.getString(KEY_TELEGRAM_CHAT_ID, "") ?: "",
         telegramTopicId = prefs.getString(KEY_TELEGRAM_TOPIC_ID, "") ?: "",
@@ -196,6 +198,7 @@ class AppPreferences private constructor(context: Context) {
         private const val KEY_COUNTRY_CODE = "country_code"
         private const val KEY_BLACKLISTED_GAMES = "blacklisted_games"
         private const val KEY_AUTO_ACCEPT_EULA = "auto_accept_eula"
+        private const val KEY_USE_HEADLESS_WEBVIEW_CLAIM = "use_headless_webview_claim"
         private const val KEY_TELEGRAM_TOKEN = "telegram_token"
         private const val KEY_TELEGRAM_CHAT_ID = "telegram_chat_id"
         private const val KEY_TELEGRAM_TOPIC_ID = "telegram_topic_id"

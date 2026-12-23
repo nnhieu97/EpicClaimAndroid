@@ -38,8 +38,6 @@ object EpicConstants {
 
     fun buildBatchCheckoutUrl(offers: List<OfferInfo>): String {
         val offersParams = offers.joinToString("") { "&offers=1-${it.offerNamespace}-${it.offerId}" }
-        val checkoutUrl =
-            "$EPIC_PURCHASE_ENDPOINT?highlightColor=0078f2$offersParams&orderId&purchaseToken&showNavigation=true"
-        return buildLoginUrl(checkoutUrl)
+        return "$EPIC_PURCHASE_ENDPOINT?highlightColor=0078f2$offersParams&orderId&purchaseToken&showNavigation=true"
     }
 }

@@ -270,6 +270,7 @@ fun DashboardScreen(
                     if (runSummary.status == RunStatus.ACTION_REQUIRED &&
                         !runSummary.pendingCheckoutUrl.isNullOrBlank()
                     ) {
+                        val isLoginUrl = runSummary.pendingCheckoutUrl.contains("/id/login")
                         Spacer(Modifier.height(10.dp))
                         Button(
                             onClick = { onOpenCheckoutUrl(runSummary.pendingCheckoutUrl) },
@@ -279,7 +280,13 @@ fun DashboardScreen(
                             ),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Mở trang xác minh Captcha / Nhận game")
+                            Text(
+                                if (isLoginUrl) {
+                                    "Mở trang đăng nhập Epic Games"
+                                } else {
+                                    "Mở Chrome nhận game thủ công"
+                                }
+                            )
                         }
                     }
 
@@ -384,7 +391,9 @@ private fun GameHistoryRow(record: ClaimedGameRecord) {
     val badgeColor = when (record.status) {
         ClaimStatus.CLAIMED -> MaterialTheme.colorScheme.secondary
         ClaimStatus.ALREADY_OWNED -> MaterialTheme.colorScheme.primary
-        ClaimStatus.NEEDS_CAPTCHA, ClaimStatus.NEEDS_LOGIN -> MaterialTheme.colorScheme.tertiary
+        ClaimStatus.NEEDS_CAPTCHA,
+        ClaimStatus.MANUAL_PENDING,
+        ClaimStatus.NEEDS_LOGIN -> MaterialTheme.colorScheme.tertiary
         ClaimStatus.FAILED -> MaterialTheme.colorScheme.error
     }
 

@@ -32,7 +32,8 @@ class TelegramNotifier(
         settings: AppSettings,
         accountLabel: String,
         claimedGames: List<OfferInfo>,
-        failedGames: List<Pair<OfferInfo, String>>
+        failedGames: List<Pair<OfferInfo, String>>,
+        manualOnly: Boolean = false
     ): SendResult {
         val text = buildString {
             append("🎮 <b>EpicClaim - Báo cáo nhận game miễn phí</b>\n")
@@ -45,7 +46,11 @@ class TelegramNotifier(
             }
             if (failedGames.isNotEmpty()) {
                 if (claimedGames.isNotEmpty()) append("\n")
-                append("❌ <b>Nhận thất bại / Bị chặn (${failedGames.size}) — Nhận thủ công:</b>\n")
+                if (manualOnly) {
+                    append("🛒 <b>Game miễn phí chưa nhận (${failedGames.size}) — Mở Chrome để nhận:</b>\n")
+                } else {
+                    append("❌ <b>Nhận thất bại / Bị chặn (${failedGames.size}) — Nhận thủ công:</b>\n")
+                }
                 for ((game, reason) in failedGames) {
                     val manualUrl = EpicConstants.buildBatchCheckoutUrl(listOf(game))
                     append("• <b>${escapeHtml(game.productName)}</b> — <i>${escapeHtml(reason)}</i>\n")
@@ -53,7 +58,7 @@ class TelegramNotifier(
                 }
                 if (failedGames.size > 1) {
                     val batchUrl = EpicConstants.buildBatchCheckoutUrl(failedGames.map { it.first })
-                    append("\n🔗 <a href=\"${escapeHtml(batchUrl)}\">Nhận tất cả ${failedGames.size} game lỗi trong 1 link</a>")
+                    append("\n🔗 <a href=\"${escapeHtml(batchUrl)}\">Nhận tất cả ${failedGames.size} game trong 1 link</a>")
                 }
             }
         }
